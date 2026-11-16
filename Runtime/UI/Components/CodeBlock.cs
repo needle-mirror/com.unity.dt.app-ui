@@ -1,5 +1,6 @@
 using System.Text;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -25,6 +26,7 @@ namespace Unity.AppUI.UI
     /// plain monospaced text.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class CodeBlock : BaseVisualElement
     {
         internal static readonly BindingId codeProperty = nameof(code);

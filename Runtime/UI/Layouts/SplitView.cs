@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -118,6 +119,7 @@ namespace Unity.AppUI.UI
     /// <seealso cref="Splitter"/>
     [VisualDocPage("layouts")]
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class SplitView : BaseVisualElement
     {
         internal static readonly BindingId directionProperty = nameof(direction);
@@ -1031,6 +1033,7 @@ namespace Unity.AppUI.UI
     /// <summary>
     /// The splitter between the panes.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public partial class Splitter : VisualElement
     {
         /// <summary>

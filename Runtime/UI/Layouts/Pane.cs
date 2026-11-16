@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -94,6 +95,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("layouts")]
+    [NoAutoStaticsCleanup]
     public partial class Pane : BaseVisualElement
     {
         internal static readonly BindingId compactThresholdProperty = nameof(compactThreshold);

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace Unity.AppUI.Navigation.Editor
     /// <summary>
     /// Code generator for navigation graphs.
     /// </summary>
+    [NoAutoStaticsCleanup]
     class NavigationCodeGenerator
     {
         /// <summary>

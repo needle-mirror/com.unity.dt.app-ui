@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -15,6 +16,7 @@ namespace Unity.AppUI.Tests.UI
     /// can act after attachment -- would otherwise be covered by nothing at all.
     /// </remarks>
     [TestFixture]
+    [NoAutoStaticsCleanup]
     class SnapshotHarnessTests : VisualElementTests<SnapshotHarnessTests.Probe>
     {
         /// <summary>

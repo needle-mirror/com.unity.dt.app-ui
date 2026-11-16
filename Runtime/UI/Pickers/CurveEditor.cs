@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -106,6 +107,7 @@ namespace Unity.AppUI.UI
     /// field.RegisterValueChangedCallback(evt => Debug.Log(evt.newValue));
     /// </code>
     /// </remarks>
+    [NoAutoStaticsCleanup]
     public class CurveEditor : VisualElement, INotifyValueChanged<AnimationCurve>, ICustomAnimationCurveFieldPicker
     {
         internal static readonly BindingId valueProperty = nameof(value);

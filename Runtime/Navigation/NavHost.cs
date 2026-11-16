@@ -1,5 +1,6 @@
 using System;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.UIElements.Experimental;
@@ -11,6 +12,7 @@ namespace Unity.AppUI.Navigation
     /// It will manage the display of <see cref="NavigationScreen"/> objects through its <see cref="NavController"/>.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class NavHost : VisualElement
     {
         /// <summary>

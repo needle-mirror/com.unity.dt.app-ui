@@ -1,4 +1,5 @@
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -9,6 +10,7 @@ namespace Unity.AppUI.UI
     /// A base class for all progress UI elements. This class is not meant to be used directly.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public abstract partial class Progress : BaseVisualElement, ISizeableElement
     {
 

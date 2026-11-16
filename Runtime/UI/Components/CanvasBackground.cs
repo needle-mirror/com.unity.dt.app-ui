@@ -1,4 +1,5 @@
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Scripting;
 using UnityEngine.UIElements;
@@ -9,6 +10,7 @@ namespace Unity.AppUI.UI
     /// <summary>
     /// A CanvasBackground is a VisualElement used as the background of a Canvas.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class CanvasBackground : BaseVisualElement
     {
         internal static readonly BindingId thickLinesProperty = nameof(thickLines);

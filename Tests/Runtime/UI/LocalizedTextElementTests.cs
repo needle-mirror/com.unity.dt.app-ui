@@ -148,6 +148,37 @@ namespace Unity.AppUI.Tests.UI
                 "The localizedText property must return the localized text");
         }
 
+        [UnityTest, Order(11)]
+        public IEnumerator TextChange_ShouldReachItsOwnListenersButNotBubble()
+        {
+            m_TestUI.rootVisualElement.Clear();
+            m_Panel = new Panel();
+            m_TestUI.rootVisualElement.Add(m_Panel);
+            m_Panel.StretchToParentSize();
+
+            var ancestorChanges = 0;
+            var ownChanges = 0;
+            var container = new VisualElement();
+            container.RegisterCallback<ChangeEvent<string>>(_ => ancestorChanges++);
+            var element = new LocalizedTextElement();
+            element.RegisterCallback<ChangeEvent<string>>(_ => ownChanges++);
+            container.Add(element);
+            m_Panel.Add(container);
+
+            yield return null;
+
+            Assert.AreEqual(0, ownChanges,
+                "An element with no text shows nothing before and after it is attached, so attaching it should not send a ChangeEvent<string>.");
+
+            element.text = "Hello";
+
+            yield return null;
+
+            Assert.AreEqual(1, ownChanges, "A callback on the element itself should still see its text change.");
+            Assert.AreEqual(0, ancestorChanges,
+                "A label's text is not a value, so its ChangeEvent<string> should not bubble to the elements that contain it.");
+        }
+
 #if UNITY_LOCALIZATION_PRESENT
         static Locale GetLocaleForLang(string lang)
         {

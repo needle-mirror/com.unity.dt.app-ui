@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -11,6 +12,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(ColorGradientField))]
+    [NoAutoStaticsCleanup]
     class ColorGradientFieldTests : VisualElementTests<ColorGradientField>
     {
         protected override string mainUssClassName => ColorGradientField.ussClassName;

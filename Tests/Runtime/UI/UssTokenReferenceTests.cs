@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 
 namespace Unity.AppUI.Tests.UI
@@ -18,6 +19,7 @@ namespace Unity.AppUI.Tests.UI
     /// bug. Rendered output hides it, so only the source can catch it.
     /// </remarks>
     [TestFixture]
+    [NoAutoStaticsCleanup]
     class UssTokenReferenceTests
     {
         /// <summary>

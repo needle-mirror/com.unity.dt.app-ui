@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -39,6 +40,7 @@ namespace Unity.AppUI.Editor.Theming
     /// that silently stop compiling.
     /// </para>
     /// </remarks>
+    [NoAutoStaticsCleanup]
     static class StyleSheetCompiler
     {
         const string k_ImplTypeName = "UnityEditor.UIElements.StyleSheets.StyleSheetImporterImpl";

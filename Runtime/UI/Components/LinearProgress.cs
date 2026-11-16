@@ -1,4 +1,5 @@
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 #if UNITY_EDITOR
@@ -60,6 +61,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("feedbacks")]
+    [NoAutoStaticsCleanup]
     public partial class LinearProgress : Progress
     {
         static readonly int k_Start = Shader.PropertyToID("_Start");

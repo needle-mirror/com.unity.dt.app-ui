@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.AppUI.Bridge;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.UIElements.Experimental;
@@ -161,6 +162,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("layouts")]
+    [NoAutoStaticsCleanup]
     public partial class SwipeView : BaseVisualElement, INotifyValueChanged<int>
     {
 

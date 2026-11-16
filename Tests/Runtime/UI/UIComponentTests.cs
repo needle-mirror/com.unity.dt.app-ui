@@ -1,5 +1,6 @@
 #if APPUI_UITF_PRESENT
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -172,6 +173,57 @@ namespace Unity.AppUI.Tests.UI
             return instance;
         }
 
+        /// <summary>
+        /// Sends a press and its release to the target at the given position, whatever element the position picks. This
+        /// reproduces a tracked-device press, whose target and position can disagree. The release keeps the button from
+        /// staying pressed into the next test.
+        /// </summary>
+        protected static void Press(VisualElement target, Vector2 position)
+        {
+            using (var down = PointerDownEvent.GetPooled(new Event
+                   {
+                       type = EventType.MouseDown,
+                       button = 0,
+                       mousePosition = position
+                   }))
+            {
+                down.target = target;
+                target.SendEvent(down);
+            }
+
+            using (var up = PointerUpEvent.GetPooled(new Event
+                   {
+                       type = EventType.MouseUp,
+                       button = 0,
+                       mousePosition = position
+                   }))
+            {
+                up.target = target;
+                target.SendEvent(up);
+            }
+        }
+
+        /// <summary>
+        /// A point in the panel that is in none of the given elements, for a press that should land outside a popup.
+        /// </summary>
+        protected Vector2 PointOutside(params VisualElement[] elements)
+        {
+            var bounds = appUiPanel.worldBound;
+            var candidates = new[]
+            {
+                new Vector2(bounds.xMax - 2, bounds.yMax - 2),
+                new Vector2(bounds.xMax - 2, bounds.yMin + 2),
+                new Vector2(bounds.xMin + 2, bounds.yMax - 2),
+            };
+            foreach (var point in candidates)
+            {
+                if (elements.All(e => !e.worldBound.Contains(point)))
+                    return point;
+            }
+
+            Assert.Fail("No point in the panel lies outside the given elements.");
+            return default;
+        }
     }
 }
 #endif

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(Text))]
+    [NoAutoStaticsCleanup]
     class TextTests : VisualElementTests<Text>
     {
         protected override string mainUssClassName => Text.ussClassName;

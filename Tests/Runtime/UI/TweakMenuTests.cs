@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -12,6 +13,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(TweakMenu))]
+    [NoAutoStaticsCleanup]
     class TweakMenuTests : VisualElementTests<TweakMenu>
     {
         const string k_UssPath = "Packages/com.unity.dt.app-ui/PackageResources/Styles/Components/TweakMenu.uss";

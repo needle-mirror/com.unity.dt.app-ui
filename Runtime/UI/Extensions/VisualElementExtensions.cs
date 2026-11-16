@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using System.Runtime.CompilerServices;
@@ -12,6 +13,7 @@ namespace Unity.AppUI.UI
     /// <summary>
     /// Extensions for <see cref="VisualElement"/> class.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class VisualElementExtensions
     {
         static readonly ConditionalWeakTable<VisualElement, AdditionalData> k_AdditionalDataCache =

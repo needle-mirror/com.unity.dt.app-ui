@@ -68,6 +68,15 @@ namespace Unity.AppUI.UI
                 }
             }
 
+            // The event target is the element the pointer is over, so a press that targets the menu is never an
+            // outside click. Picking by position can miss it: on a world-space panel shared by several UIDocuments,
+            // a tracked-device pointer's position can pick an element of another document. The popover itself fills
+            // the panel behind the menu, so a press that targets it is outside the menu, as in the pick check below.
+            if (shouldDismiss && (outsideClickStrategy & OutsideClickStrategy.Pick) != 0 &&
+                evt.target is VisualElement targetElement && targetElement != popover &&
+                targetElement.FindCommonAncestor(popover) == popover)
+                shouldDismiss = false;
+
             if (shouldDismiss && (outsideClickStrategy & OutsideClickStrategy.Pick) != 0 && popover.panel is {} panel)
             {
                 var picked = panel.Pick(evt.position);

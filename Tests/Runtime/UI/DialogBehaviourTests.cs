@@ -113,6 +113,34 @@ namespace Unity.AppUI.Tests.UI
         }
 
         [Test]
+        public void Modal_PressOnBackdrop_WithPickStrategy_ShouldDismiss()
+        {
+            // The modal's view is its backdrop: it fills the panel behind the dialog, so a press that targets it is
+            // outside the dialog and must close the modal. The panel also closes popups when focus leaves it, so the
+            // backdrop is made focusable here: the press focuses it and focus stays in the panel, which leaves the
+            // outside-click check as the only thing that can close the modal.
+            var reference = new UnityEngine.UIElements.VisualElement();
+            appUiPanel.Add(reference);
+            simulate.FrameUpdate();
+            var dialog = new Dialog { title = "Title", style = { width = 200, height = 100 } };
+            var modal = Modal.Build(reference, dialog)
+                .SetOutsideClickDismiss(true)
+                .SetOutsideClickStrategy(OutsideClickStrategy.Pick);
+            var dismissed = false;
+            modal.dismissed += (_, _) => dismissed = true;
+            modal.Show();
+            for (var i = 0; i < 10; i++)
+                simulate.FrameUpdate();
+            modal.view.focusable = true;
+
+            Press(modal.view, PointOutside(dialog));
+            for (var i = 0; i < 30; i++)
+                simulate.FrameUpdate(0.05);
+
+            Assert.IsTrue(dismissed, "A press on the modal's backdrop is outside the dialog and should close the modal.");
+        }
+
+        [Test]
         public void Dialog_WhenCloseButtonDisabled_Click_ShouldNotRaiseDismissRequested()
         {
             var dialog = MountDialog();

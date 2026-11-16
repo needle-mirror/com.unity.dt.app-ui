@@ -2,6 +2,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.Tests.UI
@@ -103,6 +104,59 @@ namespace Unity.AppUI.Tests.UI
                 "The menu should grow past a narrow field rather than clip its options.");
             Assert.GreaterOrEqual(description.layout.width + 1f, needed,
                 "The description should get the width its text needs.");
+        }
+
+        [Test]
+        public void Dropdown_PressInsideMenu_WhenItsPositionPicksElsewhere_ShouldKeepMenuOpen()
+        {
+            // On a world-space panel shared by several UIDocuments, an XR controller's press is targeted by its ray,
+            // but its position can pick an element of another document. If the menu's outside-click check trusts
+            // that position over the event target, the menu closes on the press and the release never selects the
+            // item. Sending the press to the menu with a position outside it reproduces the mismatch. The press
+            // targets the menu rather than an item so that it doesn't move focus, which would only add a scroll.
+            var dropdown = MountDropdown();
+            var menu = OpenMenu(dropdown);
+
+            Press(menu, PointOutside(menu, dropdown));
+            LetAnimationsFinish();
+
+            Assert.IsTrue(dropdown.ClassListContains(Styles.openUssClassName),
+                "A press that targets the menu must not close it as an outside click.");
+        }
+
+        [Test]
+        public void Dropdown_PressOnMenuBackdrop_ShouldCloseMenu()
+        {
+            // The menu's popover fills the panel behind the menu, so a press elsewhere in the panel targets it. That
+            // press is outside the menu and must still close it. The panel also closes popups when focus leaves it,
+            // so the popover is made focusable here: the press focuses it and focus stays in the panel, which leaves
+            // the outside-click check as the only thing that can close the menu.
+            var dropdown = MountDropdown();
+            var menu = OpenMenu(dropdown);
+            var popover = menu.GetFirstAncestorOfType<Popover.PopoverVisualElement>();
+            Assert.IsNotNull(popover, "The open menu should be inside a popover.");
+            popover.focusable = true;
+
+            Press(popover, PointOutside(menu, dropdown));
+            LetAnimationsFinish();
+
+            Assert.IsFalse(dropdown.ClassListContains(Styles.openUssClassName),
+                "A press on the popover behind the menu is outside the menu and should close it.");
+        }
+
+        Menu OpenMenu(Dropdown dropdown)
+        {
+            simulate.Click(dropdown);
+            LetAnimationsFinish();
+            var menu = appUiPanel.Q<Menu>(className: Picker.appuiPickerMenu);
+            Assert.IsNotNull(menu, "The open Dropdown should show its menu.");
+            return menu;
+        }
+
+        void LetAnimationsFinish()
+        {
+            for (var i = 0; i < 30; i++)
+                simulate.FrameUpdate(0.05);
         }
 
         [Test]

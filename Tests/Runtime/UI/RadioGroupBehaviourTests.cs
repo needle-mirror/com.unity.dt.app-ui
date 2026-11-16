@@ -22,6 +22,20 @@ namespace Unity.AppUI.Tests.UI
         }
 
         [Test]
+        public void RadioGroup_RelabelingAChildRadio_ShouldNotReportAValueChange()
+        {
+            var group = MountGroup(out _, out var medium, out _);
+            var changes = 0;
+            group.RegisterValueChangedCallback(_ => changes++);
+
+            medium.label = "Regular";
+            simulate.FrameUpdate();
+
+            Assert.AreEqual(0, changes,
+                "The group's value is a string and so is a Radio's label, but relabeling a Radio should not report the group's value as changed.");
+        }
+
+        [Test]
         public void RadioGroup_ClickOnChildRadio_ShouldSetGroupValue()
         {
             var group = MountGroup(out _, out var medium, out _);

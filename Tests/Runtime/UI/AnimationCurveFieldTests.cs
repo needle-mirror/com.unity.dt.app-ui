@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -11,6 +12,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(AnimationCurveField))]
+    [NoAutoStaticsCleanup]
     class AnimationCurveFieldTests : VisualElementTests<AnimationCurveField>
     {
         protected override string mainUssClassName => AnimationCurveField.ussClassName;

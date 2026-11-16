@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.AppUI.Bridge;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Pool;
 using UnityEngine.UIElements;
@@ -74,6 +75,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("layouts")]
+    [NoAutoStaticsCleanup]
     public partial class Panel : VisualElement
     {
         internal static readonly BindingId densityProperty = nameof(density);

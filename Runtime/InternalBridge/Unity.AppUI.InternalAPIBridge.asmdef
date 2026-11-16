@@ -16,6 +16,11 @@
             "name": "Unity",
             "expression": "7000.0.0a1",
             "define": "FOCUSABLE_AS_VISUALELEMENT"
+        },
+        {
+            "name": "Unity",
+            "expression": "6000.5.0a8",
+            "define": "ENABLE_STATICS_CLEANUP_ATTRIBUTES"
         }
     ],
     "noEngineReferences": false

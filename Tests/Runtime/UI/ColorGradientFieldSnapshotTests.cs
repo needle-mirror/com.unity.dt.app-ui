@@ -4,6 +4,7 @@ using System.Collections;
 using System;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Unity.AppUI.Tests.UI
     /// </summary>
     [TestFixture]
     [TestOf(typeof(ColorGradientField))]
+    [NoAutoStaticsCleanup]
     class ColorGradientFieldSnapshotTests : UISnapshotTests<ColorGradientField>
     {
         protected override IEnumerable<Story> stories

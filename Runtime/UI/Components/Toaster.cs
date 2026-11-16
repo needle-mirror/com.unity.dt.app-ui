@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -96,6 +97,7 @@ namespace Unity.AppUI.UI
     /// entry.Update("Upload complete", NotificationStyle.Positive);
     /// ]]></code>
     /// </example>
+    [NoAutoStaticsCleanup]
     public static class ToastManager
     {
         /// <summary>

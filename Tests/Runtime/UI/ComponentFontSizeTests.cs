@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 
 namespace Unity.AppUI.Tests.UI
@@ -24,6 +25,7 @@ namespace Unity.AppUI.Tests.UI
     /// </para>
     /// </remarks>
     [TestFixture]
+    [NoAutoStaticsCleanup]
     class ComponentFontSizeTests
     {
         /// <summary>

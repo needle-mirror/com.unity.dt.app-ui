@@ -30,7 +30,8 @@ namespace Unity.AppUI.UI
     /// <typeparam name="TValue"> The numeric value type. </typeparam>
     /// <typeparam name="TField"> The <see cref="NumericalField{TValue}"/> implementation used as
     /// the value editor. </typeparam>
-    public abstract class NumericProperty<TValue, TField> : InputLabel, IInputElement<TValue>, ISizeableElement
+    [UxmlElement]
+    public abstract partial class NumericProperty<TValue, TField> : InputLabel, IInputElement<TValue>, ISizeableElement
         where TValue : struct, IComparable, IComparable<TValue>, IFormattable
         where TField : NumericalField<TValue>, new()
     {

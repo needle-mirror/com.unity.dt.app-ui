@@ -1,5 +1,6 @@
 using System;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -50,6 +51,7 @@ namespace Unity.AppUI.UI
     /// chooses, and it is not injectable, so it could not honour the registry's `storageKey` and
     /// `storage` props.
     /// </remarks>
+    [NoAutoStaticsCleanup]
     public class PlayerPrefsWindowLayoutStorage : IWindowLayoutStorage
     {
         /// <summary>

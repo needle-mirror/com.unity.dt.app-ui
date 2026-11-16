@@ -62,6 +62,51 @@ namespace Unity.AppUI.Tests.UI
             Assert.DoesNotThrow(() => simulate.KeyDown(KeyCode.F), "Pressing F should frame the content without throwing.");
         }
 
+        // A node's drag threshold is in panel pixels, whatever the zoom: the zoom is a scale on the
+        // node's ancestors, not a change of pointer units. Measured in the node's own pixels, the
+        // threshold would be 16 panel pixels at zoom 4 and 1 at zoom 0.25.
+        [TestCase(4f, 6f, true)]
+        [TestCase(4f, 15f, true)]
+        [TestCase(0.25f, 2f, false)]
+        [TestCase(0.25f, 3.5f, false)]
+        public void Canvas_WhenZoomed_NodeDragThreshold_ShouldStayInPanelPixels(float zoom, float panelPixels, bool expectDrag)
+        {
+            var canvas = MountElement(new Canvas { style = { width = 800, height = 600 } });
+            simulate.FrameUpdate();
+            var node = new CanvasNode
+            {
+                title = "Node",
+                movable = true,
+                x = 40f,
+                y = 40f,
+                style = { height = 100 },
+            };
+            canvas.Add(node);
+            simulate.FrameUpdate();
+            simulate.FrameUpdate();
+
+            canvas.zoom = zoom;
+            simulate.FrameUpdate();
+            simulate.FrameUpdate();
+
+            Assert.AreEqual(zoom, node.worldBound.width / node.layout.width, 0.01f,
+                "The node should be drawn at the canvas zoom.");
+            var from = node.worldBound.center;
+            Assert.IsTrue(canvas.worldBound.Contains(from), "The press should land inside the canvas.");
+
+            var notifications = 0;
+            node.positionChanged += _ => notifications++;
+
+            var to = from + new Vector2(panelPixels, 0f);
+            simulate.MouseDown(from);
+            simulate.MouseMove(to);
+            simulate.MouseUp(to);
+            simulate.FrameUpdate();
+
+            Assert.AreEqual(expectDrag, notifications > 0,
+                $"At zoom {zoom}, a {panelPixels}-panel-pixel move should {(expectDrag ? "" : "not ")}drag the node.");
+        }
+
         // A pan is taken in the capture phase (#1460): the node under the pointer never sees the
         // press, so a pan neither selects it nor drags it.
         (Canvas canvas, CanvasNode node) MountCanvasWithNode(int[] selections)

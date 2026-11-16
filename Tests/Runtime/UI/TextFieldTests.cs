@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Unity.AppUI.UI;
 using UnityEngine.TestTools;
@@ -14,6 +15,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(TextField))]
+    [NoAutoStaticsCleanup]
     class TextFieldTests : VisualElementTests<TextField>
     {
         protected override string mainUssClassName => TextField.ussClassName;

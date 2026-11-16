@@ -4,6 +4,7 @@ using System.Collections;
 using NUnit.Framework;
 using Unity.AppUI.Core;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -16,6 +17,7 @@ namespace Unity.AppUI.Tests.UI
     /// </summary>
     [TestFixture]
     [TestOf(typeof(AssetTargetField))]
+    [NoAutoStaticsCleanup]
     class AssetTargetFieldSnapshotTests : UISnapshotTests<AssetTargetField>
     {
         protected override IEnumerable<Story> stories

@@ -1,5 +1,6 @@
 using System;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -54,6 +55,7 @@ namespace Unity.AppUI.UI
     /// </code>
     /// </example>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class CodeEditor : BaseVisualElement, INotifyValueChanged<string>
     {
         internal static readonly BindingId valueProperty = nameof(value);

@@ -1,3 +1,12 @@
 fileFormatVersion: 2
 guid: 3431c6d963bc4a408b48059690c95e19
 timeCreated: 1787632030
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 12385, guid: 0000000000000000e000000000000000, type: 0}
+  disableValidation: 0

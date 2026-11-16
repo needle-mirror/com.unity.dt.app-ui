@@ -111,6 +111,7 @@ namespace Unity.AppUI.UI
 
             this.text = text;
 
+            RegisterCallback<ChangeEvent<string>>(OnDisplayedTextChanged);
             this.RegisterContextChangedCallback<LangContext>(OnLangContextChanged);
         }
 
@@ -138,9 +139,25 @@ namespace Unity.AppUI.UI
             get => base.text;
             private set
             {
+                // A text element starts on an empty string. Writing a null reference text over it
+                // changes nothing on screen, but UI Toolkit still counts it as a change and sends
+                // a ChangeEvent<string> for it the first time the element is attached.
+                if (string.IsNullOrEmpty(base.text) && string.IsNullOrEmpty(value))
+                    return;
+
                 if (base.text != value)
                     base.text = value;
             }
+        }
+
+        void OnDisplayedTextChanged(ChangeEvent<string> evt)
+        {
+            // UI Toolkit reports a rewritten text as a bubbling ChangeEvent<string>. This element is
+            // a label, and a label's text is not a value: left to bubble, the event reaches the
+            // text field or group that contains the label and reads there as that component's own
+            // value changing. A callback registered on this element still runs.
+            if (evt.target == (object)this)
+                evt.StopPropagation();
         }
 
         [UxmlAttribute("text")]

@@ -1,5 +1,6 @@
 using System;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -182,6 +183,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("layouts")]
+    [NoAutoStaticsCleanup]
     public partial class ExVisualElement : BaseVisualElement
     {
 

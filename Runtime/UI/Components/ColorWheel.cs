@@ -1,5 +1,6 @@
 using System;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -67,6 +68,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("inputs")]
+    [NoAutoStaticsCleanup]
     public partial class ColorWheel : BaseVisualElement, IInputElement<float>, INotifyValueChanging<float>
     {
 

@@ -22,6 +22,7 @@ namespace Unity.AppUI.Editor
         const string k_ClaudeDirName = ".claude";
         const string k_SkillsDirName = "skills";
         const string k_SkillManifest = "SKILL.md";
+        internal const string k_OriginWarnedKeyPrefix = "AppUI.AIAgentSkills.OriginWarned:";
 
         readonly HelpBox m_Warning;
         readonly Button m_InstallAllButton;
@@ -140,13 +141,20 @@ namespace Unity.AppUI.Editor
                 packageInfo.registry == null ||
                 !packageInfo.registry.isDefault)
             {
-                var origin = packageInfo.registry != null
-                    ? $"the '{packageInfo.registry.name}' registry ({packageInfo.registry.url})"
-                    : $"{packageInfo.source} ({packageInfo.resolvedPath})";
-                Debug.LogWarning(
-                    $"App UI: not offering AI agent skills for '{packageInfo.name}' because it was " +
-                    $"resolved from {origin} rather than the default Unity registry. Skills are agent " +
-                    "instructions, so they are only offered for a package from the default registry.");
+                var origin = DescribeOrigin(
+                    packageInfo.source,
+                    packageInfo.registry?.name,
+                    packageInfo.registry?.url,
+                    packageInfo.resolvedPath);
+
+                // Package Manager calls this on every refresh, so say it once per editor session.
+                if (ShouldWarnOnce(k_OriginWarnedKeyPrefix + packageInfo.name + "|" + origin))
+                {
+                    Debug.LogWarning(
+                        $"App UI: not offering AI agent skills for '{packageInfo.name}' because it was " +
+                        $"resolved from {origin} rather than the default Unity registry. Skills are agent " +
+                        "instructions, so they are only offered for a package from the default registry.");
+                }
                 style.display = DisplayStyle.None;
                 return;
             }
@@ -188,6 +196,37 @@ namespace Unity.AppUI.Editor
             style.display = DisplayStyle.Flex;
             BuildSkillRows();
             UpdateWarning();
+        }
+
+        /// <summary>
+        /// Describes where a package was resolved from, for the console message.
+        /// Only a registry source is worded as a registry.
+        /// </summary>
+        internal static string DescribeOrigin(PackageSource source, string registryName, string registryUrl, string resolvedPath)
+        {
+            if (source == PackageSource.Registry)
+            {
+                return string.IsNullOrEmpty(registryName)
+                    ? $"the registry at {registryUrl}"
+                    : $"the '{registryName}' registry ({registryUrl})";
+            }
+
+            return $"a {source} source ({resolvedPath})";
+        }
+
+        /// <summary>
+        /// Returns <c>true</c> the first time it is called with <paramref name="key"/> in this editor session.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="SessionState"/> survives domain reloads, so this holds across script recompiles.
+        /// </remarks>
+        internal static bool ShouldWarnOnce(string key)
+        {
+            if (SessionState.GetBool(key, false))
+                return false;
+
+            SessionState.SetBool(key, true);
+            return true;
         }
 
         static SkillDefinition[] ParseSkillsManifest(string path)

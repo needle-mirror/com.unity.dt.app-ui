@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.Tests.UI
@@ -15,6 +16,7 @@ namespace Unity.AppUI.Tests.UI
     /// before this test existed and stay for compatibility. The list may only shrink.
     /// </remarks>
     [TestFixture]
+    [NoAutoStaticsCleanup]
     class UitkNameShadowingTests
     {
         static readonly HashSet<string> k_PreExisting = new HashSet<string>

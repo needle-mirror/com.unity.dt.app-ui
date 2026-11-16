@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.AppUI.Core;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -65,6 +66,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("popups")]
+    [NoAutoStaticsCleanup]
     public partial class ConfirmDialog : AlertDialog
     {
         internal static readonly BindingId confirmLabelProperty = nameof(confirmLabel);
