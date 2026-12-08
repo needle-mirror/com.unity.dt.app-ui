@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -69,6 +70,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("inputs")]
+    [NoAutoStaticsCleanup]
     public partial class ColorSwatch : BaseVisualElement, INotifyValueChanged<Gradient>, ISizeableElement
     {
 

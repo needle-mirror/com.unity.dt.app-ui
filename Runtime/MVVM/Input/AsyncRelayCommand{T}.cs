@@ -180,7 +180,7 @@ namespace Unity.AppUI.MVVM
         /// </summary>
         /// <param name="parameter"> The parameter to use when determining whether the command can execute.</param>
         /// <exception cref="InvalidOperationException"> <see cref="AsyncRelayCommand{T}.ExecuteAsync(T)"/> has not been called.</exception>
-        public void Execute(object parameter)
+        public void Execute(object? parameter)
         {
             if (!RelayCommand<T>.TryGetCommandArg(parameter, out var result))
                 throw new InvalidOperationException("");

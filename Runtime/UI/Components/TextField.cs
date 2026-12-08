@@ -257,7 +257,21 @@ namespace Unity.AppUI.UI
             selectAllOnFocus = k_SelectAllOnFocusDefault;
             m_Placeholder.RegisterValueChangedCallback(OnPlaceholderValueChanged);
             m_InputField.RegisterValueChangedCallback(OnInputValueChanged);
+            // The field's value is a string, and so is what its labels report. The suffix sends a
+            // ChangeEvent<string> whenever its text is written, including once on attach, and so
+            // does a text element a consumer puts in the leading or trailing slot. Those bubble,
+            // so without this guard a consumer that called RegisterValueChangedCallback on the
+            // field sees a label's text as the field's value changing. Immediate, because the
+            // field is not the target of those events and plain StopPropagation would still run
+            // the consumer's callback on this element. Registered here so it runs before theirs.
+            RegisterCallback<ChangeEvent<string>>(StopForeignStringChange);
             RegisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+        }
+
+        void StopForeignStringChange(ChangeEvent<string> evt)
+        {
+            if (evt.target != (object)this)
+                evt.StopImmediatePropagation();
         }
 
         void OnAttachToPanel(AttachToPanelEvent evt)

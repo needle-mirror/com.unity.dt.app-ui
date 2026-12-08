@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using Unity.AppUI.Navigation;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Unity.AppUI.VisualDoc
 {
+    [NoAutoStaticsCleanup]
     static class VisualDocNavGraph
     {
         static NavGraphViewAsset s_Instance;

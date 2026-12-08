@@ -47,6 +47,26 @@ namespace Unity.AppUI.Tests.UI
             simulate.FrameUpdate();
         }
 
+        [TestCase(-3f)]
+        [TestCase(3f)]
+        public void VuMeter_MarkerDrag_WhenThePressMovesTheMarker_ShouldStartAfterTheThreshold(float pressOffset)
+        {
+            // The marker's press callback sets the fader, which moves the marker to the pointer, so the
+            // marker's local space shifts between the press and the next move. A move past the 4-pixel
+            // threshold must still start the drag, whatever the target did on the press.
+            var meter = MountMeter();
+            var press = meter.markerElement.worldBound.center + new Vector2(0f, pressOffset);
+            simulate.MouseDown(press);
+            var faderAfterPress = meter.fader;
+
+            var to = press + new Vector2(0f, 5f);
+            simulate.MouseMove(to);
+            simulate.MouseUp(to);
+            simulate.FrameUpdate();
+
+            Assert.Less(meter.fader, faderAfterPress, "Moving 5 pixels down from the press should lower the fader.");
+        }
+
         [Test]
         public void VuMeter_DragOnDragLane_ShouldChangeFader()
         {

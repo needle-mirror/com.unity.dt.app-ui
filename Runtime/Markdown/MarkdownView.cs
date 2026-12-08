@@ -1,4 +1,5 @@
 using Markdig;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 using Unity.AppUI.Markdown;
 using Unity.Properties;
@@ -11,6 +12,7 @@ namespace Unity.AppUI.UI
     /// then walks the document with a <see cref="UITKMarkdownRenderer"/>.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class MarkdownView : BaseVisualElement
     {
         /// <summary>

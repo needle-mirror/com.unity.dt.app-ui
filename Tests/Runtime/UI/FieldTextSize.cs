@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.Tests.UI
@@ -25,6 +26,7 @@ namespace Unity.AppUI.Tests.UI
     /// the same step today. <see cref="AssertFontSize"/> reads the source for that.
     /// </para>
     /// </remarks>
+    [NoAutoStaticsCleanup]
     static class FieldTextSize
     {
         /// <summary>

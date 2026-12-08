@@ -206,6 +206,8 @@ ls ./Packages/com.unity.dt.app-ui/Plugins~/skills/
 ls ./Packages/com.unity.dt.app-ui/Plugins~/skills.json
 ```
 
+The foldout also only appears when App UI comes from the default Unity registry. Skills are instructions an agent will run, so a local, embedded, Git or scoped-registry copy of the package does not offer them. In that case the Console says where the package was resolved from, once per editor session.
+
 ### Plugin not found (CLI)
 
 If Claude cannot find the plugin, verify the path:

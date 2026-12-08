@@ -5,6 +5,7 @@ using Markdig;
 using NUnit.Framework;
 using Unity.AppUI.Markdown;
 using Unity.AppUI.Markdown.Renderers.Inlines;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.Tests.Markdown
@@ -16,6 +17,7 @@ namespace Unity.AppUI.Tests.Markdown
     /// </summary>
     [TestFixture]
     [TestOf(typeof(HrefUtils))]
+    [NoAutoStaticsCleanup]
     class InlineRendererSecurityTests
     {
         static readonly MarkdownPipeline s_Pipeline =

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using System.Runtime.CompilerServices;
@@ -12,6 +13,7 @@ namespace Unity.AppUI.UI
     /// <summary>
     /// Extensions for <see cref="VisualElement"/> class.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class VisualElementExtensions
     {
         static readonly ConditionalWeakTable<VisualElement, AdditionalData> k_AdditionalDataCache =
@@ -160,7 +162,7 @@ namespace Unity.AppUI.UI
         /// Retrieve the root element of a <see cref="VisualElement"/> in the current visual tree that is exclusive to this tree.
         /// In Runtime panel context, this is the root of the panel's visual tree directly.
         /// In Editor context, tabbed Editor windows share the same root container, so this method will return the child
-        /// of the root container that is exclusive to this tree and will exclude any <see cref="IMGUIContainer"/>.
+        /// of the root container that is exclusive to this tree and will exclude any <c>IMGUIContainer</c>.
         /// </summary>
         /// <param name="element"> The <see cref="VisualElement"/> object.</param>
         /// <returns> The root element of the visual tree.</returns>
@@ -177,11 +179,33 @@ namespace Unity.AppUI.UI
             for (var i = 0; i < root.childCount; i++)
             {
                 var child = root[i];
-                if (child is not IMGUIContainer)
+                if (!IsIMGUIContainer(child))
                     return child;
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Check if an element is an <c>IMGUIContainer</c> or derives from one.
+        /// </summary>
+        /// <remarks>
+        /// The type is matched by name on purpose. During Unity 7, <c>IMGUIContainer</c> moves from
+        /// <c>UnityEngine.UIElements</c> to <c>UnityEditor.UIElements</c>, in an editor-only assembly,
+        /// so this runtime assembly cannot name the type and still compile on both sides of the move.
+        /// </remarks>
+        /// <param name="element"> The <see cref="VisualElement"/> object.</param>
+        /// <returns> True if the element is an <c>IMGUIContainer</c>, false otherwise.</returns>
+        static bool IsIMGUIContainer(VisualElement element)
+        {
+            for (var type = element.GetType(); type != null && type != typeof(VisualElement); type = type.BaseType)
+            {
+                if (type.Name == "IMGUIContainer" &&
+                    type.Namespace is "UnityEngine.UIElements" or "UnityEditor.UIElements")
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>

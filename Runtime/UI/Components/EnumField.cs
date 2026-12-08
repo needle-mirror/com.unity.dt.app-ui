@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -11,6 +12,7 @@ namespace Unity.AppUI.UI
     /// EnumField UI element.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class EnumField : Dropdown, IInputElement<Enum>
     {
         internal static readonly BindingId enumValueProperty = nameof(value);

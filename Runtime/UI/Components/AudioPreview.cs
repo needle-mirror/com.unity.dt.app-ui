@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.UI
@@ -68,6 +69,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("media")]
+    [NoAutoStaticsCleanup]
     public partial class AudioPreview : BaseVisualElement
     {
         internal static readonly BindingId playingProperty = new BindingId(nameof(playing));

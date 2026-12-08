@@ -12,7 +12,7 @@ namespace Unity.AppUI.Core
         internal const string configName = "com.unity.dt.app-ui";
 
         // [POSTVERSION.WriteVersion(accessibility="internal",fieldName="version",packageName="com.unity.dt.app-ui",excludePatch=true)]
-        internal const string version = "3.0";
+        internal const string version = "4.0";
 
         /// <summary>
         /// Enable this options to correct the scale of UIDocuments,

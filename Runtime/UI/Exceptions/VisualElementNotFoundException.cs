@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.Serialization;
 
 namespace Unity.AppUI.UI
 {
@@ -14,7 +13,5 @@ namespace Unity.AppUI.UI
         /// </summary>
         /// <param name="message">THe exception message.</param>
         public VisualElementNotFoundException(string message) : base(message) { }
-
-        VisualElementNotFoundException(SerializationInfo info, StreamingContext context) : base(info, context) { }
     }
 }

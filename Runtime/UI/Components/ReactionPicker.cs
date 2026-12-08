@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Pool;
 using UnityEngine.UIElements;
@@ -12,6 +13,7 @@ namespace Unity.AppUI.UI
     /// ReactionPicker UI element. Displays an emoji grid for selecting reactions.
     /// </summary>
     [UxmlElement]
+    [NoAutoStaticsCleanup]
     public partial class ReactionPicker : BaseVisualElement
     {
         /// <summary>

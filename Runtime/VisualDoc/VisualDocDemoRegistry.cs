@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -60,6 +61,7 @@ namespace Unity.AppUI.VisualDoc
     /// Collects the live examples declared with <see cref="VisualDocDemoAttribute"/> in this
     /// assembly, indexed by page id.
     /// </summary>
+    [NoAutoStaticsCleanup]
     static class VisualDocDemoRegistry
     {
         static readonly List<VisualDocDemo> k_NoDemos = new List<VisualDocDemo>();

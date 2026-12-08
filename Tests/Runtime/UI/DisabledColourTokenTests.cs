@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -29,6 +30,7 @@ namespace Unity.AppUI.Tests.UI
     /// </para>
     /// </remarks>
     [TestFixture]
+    [NoAutoStaticsCleanup]
     class DisabledColourTokenTests
     {
         const string k_FieldBackground = "--appui-alias-field-background-color-disabled";

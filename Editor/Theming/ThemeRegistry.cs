@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using Unity.AppUI.UI;
 
@@ -15,6 +16,7 @@ namespace Unity.AppUI.Editor.Theming
     /// A theme written by hand in a <c>.uss</c> file will therefore not appear here — the dropdown
     /// keeps any value already set, so such a theme still survives being edited in the inspector.
     /// </remarks>
+    [NoAutoStaticsCleanup]
     static class ThemeRegistry
     {
         static List<string> s_Cached;

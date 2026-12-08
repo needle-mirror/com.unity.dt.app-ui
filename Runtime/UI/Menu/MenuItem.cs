@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;
@@ -142,6 +143,7 @@ namespace Unity.AppUI.UI
     /// </example>
     [UxmlElement]
     [VisualDocPage("popups", id = "menu-item", displayName = "Menu Item")]
+    [NoAutoStaticsCleanup]
     public partial class MenuItem : BaseVisualElement, INotifyValueChanged<bool>, IPressable
     {
         enum FocusStrategy

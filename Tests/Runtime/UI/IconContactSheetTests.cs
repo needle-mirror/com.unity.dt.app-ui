@@ -1,5 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using NUnit.Framework;
 using Unity.AppUI.Core;
 using Unity.AppUI.UI;
@@ -58,6 +61,32 @@ namespace Unity.AppUI.Tests.UI
 
         /// <summary>Carries the pinned tint from <c>IconSheetCatalogue.uss</c>.</summary>
         const string k_CellUssClassName = "appui-icon-sheet-cell";
+
+        /// <summary>Where the cells that resolved no image are listed, next to the captures.</summary>
+        const string k_DiagnosticsFileName = "IconSheet.diagnostics.txt";
+
+        // Image reads its artwork from this custom property, as one of three asset types.
+        static readonly CustomStyleProperty<VectorImage> k_VectorImageProperty =
+            new CustomStyleProperty<VectorImage>("--unity-image");
+
+        static readonly CustomStyleProperty<Texture2D> k_TextureProperty =
+            new CustomStyleProperty<Texture2D>("--unity-image");
+
+        static readonly CustomStyleProperty<Sprite> k_SpriteProperty =
+            new CustomStyleProperty<Sprite>("--unity-image");
+
+        // The same property read as text. This lookup succeeds whenever the element carries the
+        // property at all, while the typed ones above also fail when the property is there but
+        // its asset is missing. Reading both tells those two cases apart.
+        static readonly CustomStyleProperty<string> k_RawProperty =
+            new CustomStyleProperty<string>("--unity-image");
+
+        // VectorImage keeps its tessellated geometry internal. Read best-effort: a null here
+        // only means the vertex count is reported as unknown.
+        static readonly FieldInfo k_VectorImageVertices = typeof(VectorImage).GetField(
+            "vertices", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        readonly List<string> m_Diagnostics = new List<string>();
 
         UIDocument m_TestUI;
 
@@ -171,6 +200,8 @@ namespace Unity.AppUI.Tests.UI
             Assert.IsNotNull(m_Catalogue,
                 "IconSheetCatalogue.uss is missing from the test project's Resources.");
 
+            m_Diagnostics.Clear();
+
             foreach (var theme in Utils.themes)
             {
                 foreach (var sheet in m_Manifest.sheets)
@@ -178,6 +209,317 @@ namespace Unity.AppUI.Tests.UI
                     yield return CaptureSheet(sheet, theme);
                 }
             }
+
+            WriteDiagnostics();
+        }
+
+        /// <summary>
+        /// Records every cell whose icon has nothing to draw, and why.
+        /// </summary>
+        /// <remarks>
+        /// A blank cell in a capture says an icon is missing, not where it went missing. An icon
+        /// reaches the screen in three steps, and each can fail on its own: the icon's USS rule sets
+        /// <c>--unity-image</c> from a <c>var()</c>, <see cref="Image"/> copies that value onto
+        /// itself, and the imported <see cref="VectorImage"/> carries the geometry. This reads all
+        /// three after styles have resolved, so a blank cell can be told apart as a property that
+        /// never reached the element (its rule did not match, or its <c>var()</c> did not resolve),
+        /// a property that points at a missing asset, or an asset that imported empty.
+        /// It reports and never fails: the oracle comparison decides whether the run passes.
+        /// </remarks>
+        void CollectDiagnostics(Sheet sheet, string theme, Icon[] icons)
+        {
+            for (var cell = 0; cell < icons.Length; cell++)
+            {
+                var icon = icons[cell];
+
+                var customStyle = icon.customStyle;
+                var styleVector = customStyle.TryGetValue(k_VectorImageProperty, out var vectorFromStyle) && vectorFromStyle != null;
+                var styleTexture = customStyle.TryGetValue(k_TextureProperty, out var textureFromStyle) && textureFromStyle != null;
+                var styleSprite = customStyle.TryGetValue(k_SpriteProperty, out var spriteFromStyle) && spriteFromStyle != null;
+                var resolved = styleVector || styleTexture || styleSprite;
+                var declared = customStyle.TryGetValue(k_RawProperty, out var rawValue);
+
+                var showsVector = icon.vectorImage != null;
+                var showsTexture = icon.image != null;
+                var showsSprite = icon.sprite != null;
+                var shown = showsVector || showsTexture || showsSprite;
+                var vertexCount = VertexCount(icon.vectorImage);
+
+                if (resolved && shown && vertexCount != 0)
+                    continue;
+
+                var styleSource = styleVector ? "VectorImage" : styleTexture ? "Texture2D" : styleSprite ? "Sprite" : "nothing";
+                var declaration = declared ? $"is on the element as '{rawValue}'" : "is not on the element";
+                var shownSource = showsVector ? "VectorImage" : showsTexture ? "Texture" : showsSprite ? "Sprite" : "nothing";
+                var vertices = vertexCount < 0 ? "unknown" : vertexCount.ToString();
+                var line =
+                    $"{sheet.icons[cell]} ({theme}, sheet {sheet.index} cell {cell}): " +
+                    $"--unity-image {declaration} and resolved to {styleSource}, element shows {shownSource}, " +
+                    $"VectorImage vertices {vertices}";
+
+                // The property never reached the element, so say which half failed: the rule
+                // (its class is missing) or the variable the rule reads.
+                if (!declared)
+                {
+                    var ruleClass = $"{Icon.ussClassName}--{sheet.icons[cell]}--regular";
+                    var variable = $"--appui-icon-{sheet.icons[cell]}-regular";
+                    line += $"; class {ruleClass} {(icon.ClassListContains(ruleClass) ? "is" : "is not")} on the element" +
+                        $"; variable {variable}: {DescribeVariable(icon, variable)}";
+                }
+
+                m_Diagnostics.Add(line);
+            }
+        }
+
+        /// <summary>
+        /// Says whether the element's variable context holds a variable, and whether a lookup finds it.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// The two can disagree. The context keeps its variables in a list and, on recent editors,
+        /// answers lookups from an index built over that list. A variable that is in the list but
+        /// that the lookup misses points at the index; one that is not in the list was dropped
+        /// before any lookup ran.
+        /// </para>
+        /// <para>
+        /// Everything read here is internal to UI Toolkit, so it goes through reflection and any
+        /// part that is missing on the running editor reads as "unreadable". The lookup is the
+        /// engine's own and can build the index as a side effect, which is why the index state is
+        /// read first.
+        /// </para>
+        /// </remarks>
+        static string DescribeVariable(VisualElement element, string variableName)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                var context = typeof(VisualElement).GetField("variableContext", flags)?.GetValue(element);
+                if (context == null)
+                    return "variable context unreadable";
+
+                object property = new CustomStyleProperty<VectorImage>(variableName);
+                var nameIdProperty = property.GetType().GetProperty("nameId", flags);
+                if (nameIdProperty == null)
+                    return "name id unreadable";
+
+                var nameId = (int)nameIdProperty.GetValue(property);
+                var contextType = context.GetType();
+                var indexed = contextType.GetProperty("isIndexed", flags)?.GetValue(context);
+                var indexState = indexed is bool isIndexed ? (isIndexed ? "built" : "not built") : "unreadable";
+
+                var listState = "unreadable";
+                if (contextType.GetProperty("variables", flags)?.GetValue(context) is IList variables)
+                {
+                    FieldInfo nameIdField = null;
+                    var matches = 0;
+                    var lastIndex = -1;
+                    for (var i = 0; i < variables.Count; i++)
+                    {
+                        var variable = variables[i];
+                        nameIdField ??= variable.GetType().GetField("nameId", flags);
+                        if (nameIdField == null)
+                            break;
+
+                        if ((int)nameIdField.GetValue(variable) != nameId)
+                            continue;
+
+                        matches++;
+                        lastIndex = i;
+                    }
+
+                    if (nameIdField != null)
+                        listState = matches > 0
+                            ? $"{matches} at index {lastIndex} of {variables.Count}"
+                            : $"none among {variables.Count} ({DescribeDroppedVariable(variables, variableName, nameId)})";
+                }
+
+                var lookupState = "unreadable";
+                foreach (var method in contextType.GetMethods(flags))
+                {
+                    if (method.Name != "TryFindVariable")
+                        continue;
+
+                    var parameters = method.GetParameters();
+                    if (parameters.Length != 2 || parameters[0].ParameterType != typeof(int))
+                        continue;
+
+                    var found = (bool)method.Invoke(context, new object[] { nameId, null });
+                    lookupState = found ? "finds it" : "misses it";
+                    break;
+                }
+
+                return $"name id {nameId}, entries in the context list {listState}, lookup {lookupState}, index {indexState}";
+            }
+            catch (Exception e)
+            {
+                return $"unreadable ({e.GetType().Name})";
+            }
+        }
+
+        /// <summary>
+        /// Looks for the reason a declared variable is absent from a variable context.
+        /// </summary>
+        /// <remarks>
+        /// The context refuses duplicates, and it recognizes one by a 32-bit hash of the variable's
+        /// name id, sheet, value handles and tier, without comparing the names. Two different
+        /// variables with the same hash therefore cannot both stay in the list. This finds the
+        /// variable's declaration in the sheets the context reads, recomputes that hash the way
+        /// <c>StyleVariable</c> does, and names whichever variable in the list already holds it.
+        /// The formula is copied from the engine, so if the engine changes it this reports no
+        /// holder rather than a wrong one.
+        /// </remarks>
+        static string DescribeDroppedVariable(IList variables, string variableName, int nameId)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            if (variables.Count == 0)
+                return "the context is empty";
+
+            var variableType = variables[0].GetType();
+            var nameIdField = variableType.GetField("nameId", flags);
+            var hashField = variableType.GetField("hash", flags);
+            var sheetField = variableType.GetField("sheet", flags);
+            var handlesField = variableType.GetField("handles", flags);
+            var tierField = variableType.GetField("tier", flags);
+            if (nameIdField == null || hashField == null || sheetField == null || handlesField == null || tierField == null)
+                return "variable fields unreadable";
+
+            var sheets = new List<StyleSheet>();
+            var tiers = new List<int>();
+            foreach (var variable in variables)
+            {
+                var sheet = sheetField.GetValue(variable) as StyleSheet;
+                if (sheet != null && !sheets.Contains(sheet))
+                    sheets.Add(sheet);
+
+                var tier = Convert.ToInt32(tierField.GetValue(variable));
+                if (!tiers.Contains(tier))
+                    tiers.Add(tier);
+            }
+
+            foreach (var sheet in sheets)
+            {
+                var values = FindProperty(sheet, variableName, null, out _);
+                if (values == null)
+                    continue;
+
+                foreach (var tier in tiers)
+                {
+                    int hash;
+                    unchecked
+                    {
+                        hash = nameId;
+                        hash = (hash * 397) ^ sheet.GetHashCode();
+                        hash = (hash * 397) ^ values.GetHashCode();
+                        hash = (hash * 397) ^ tier;
+                    }
+
+                    foreach (var variable in variables)
+                    {
+                        if ((int)hashField.GetValue(variable) != hash)
+                            continue;
+
+                        var holderSheet = sheetField.GetValue(variable) as StyleSheet;
+                        FindProperty(holderSheet, null, handlesField.GetValue(variable), out var holderName);
+                        return $"declared in {sheet.name}, and its hash {hash} is already held by " +
+                            $"{holderName ?? "an unnamed variable"} (name id {(int)nameIdField.GetValue(variable)}" +
+                            $"{(holderSheet != null ? $", from {holderSheet.name}" : string.Empty)})";
+                    }
+                }
+
+                return $"declared in {sheet.name}, and no variable in the list holds its hash";
+            }
+
+            return $"not declared in any of the {sheets.Count} sheets the list reads";
+        }
+
+        /// <summary>
+        /// Finds a property in a sheet, by name or by the value handles it owns.
+        /// </summary>
+        /// <returns>The property's value handles, or null when the sheet has no such property.</returns>
+        static object FindProperty(StyleSheet sheet, string name, object handles, out string foundName)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            foundName = null;
+            if (sheet == null)
+                return null;
+
+            if (!(typeof(StyleSheet).GetProperty("rules", flags)?.GetValue(sheet) is Array rules))
+                return null;
+
+            PropertyInfo propertiesProperty = null;
+            PropertyInfo nameProperty = null;
+            PropertyInfo valuesProperty = null;
+            foreach (var rule in rules)
+            {
+                if (rule == null)
+                    continue;
+
+                propertiesProperty ??= rule.GetType().GetProperty("properties", flags);
+                if (!(propertiesProperty?.GetValue(rule) is Array properties))
+                    continue;
+
+                foreach (var property in properties)
+                {
+                    if (property == null)
+                        continue;
+
+                    nameProperty ??= property.GetType().GetProperty("name", flags);
+                    valuesProperty ??= property.GetType().GetProperty("values", flags);
+                    if (nameProperty == null || valuesProperty == null)
+                        return null;
+
+                    var values = valuesProperty.GetValue(property);
+                    var propertyName = nameProperty.GetValue(property) as string;
+                    var match = handles != null ? ReferenceEquals(values, handles) : propertyName == name;
+                    if (!match)
+                        continue;
+
+                    foundName = propertyName;
+                    return values;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>The vertex count of a vector image, or -1 when there is none to read.</summary>
+        static int VertexCount(VectorImage vectorImage)
+        {
+            if (vectorImage == null || k_VectorImageVertices == null)
+                return -1;
+
+            try
+            {
+                return k_VectorImageVertices.GetValue(vectorImage) is Array vertices ? vertices.Length : -1;
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// Writes the list next to the captures and to the player log.
+        /// </summary>
+        /// <remarks>
+        /// The file is written even when the list is empty, so a missing file means the fixture did
+        /// not run to the end rather than that every icon was fine.
+        /// </remarks>
+        void WriteDiagnostics()
+        {
+            var lines = new List<string>
+            {
+                $"Icon contact sheet diagnostics, Unity {Application.unityVersion}",
+                m_Diagnostics.Count == 0
+                    ? "Every icon resolved an image with geometry."
+                    : $"{m_Diagnostics.Count} cells have nothing to draw:",
+            };
+            lines.AddRange(m_Diagnostics);
+
+            File.WriteAllLines(Utils.SnapshotOutputPath(k_DiagnosticsFileName), lines);
+
+            if (m_Diagnostics.Count > 0)
+                Debug.LogWarning(string.Join("\n", lines));
         }
 
         IEnumerator CaptureSheet(Sheet sheet, string theme)
@@ -210,6 +552,7 @@ namespace Unity.AppUI.Tests.UI
             // No padded container here, unlike the component harness: the grid has to start at the
             // panel's origin or the cells no longer line up with the oracle's.
             var inset = (m_Manifest.cell - m_Manifest.glyph) / 2f;
+            var icons = new Icon[sheet.icons.Length];
             for (var i = 0; i < sheet.icons.Length; i++)
             {
                 var icon = new Icon
@@ -217,6 +560,7 @@ namespace Unity.AppUI.Tests.UI
                     iconName = sheet.icons[i],
                     variant = IconVariant.Regular,
                 };
+                icons[i] = icon;
                 // Pins the tint to white, through IconSheetCatalogue.uss. It has to go through USS
                 // rather than assigning Image.tintColor here: Image re-reads the tint from the
                 // --unity-image-tint-color custom property on every custom-style resolution, so a
@@ -236,6 +580,8 @@ namespace Unity.AppUI.Tests.UI
             {
                 yield return null;
             }
+
+            CollectDiagnostics(sheet, theme, icons);
 
             yield return new WaitForEndOfFrame();
             var outputFilePath = Utils.SnapshotOutputPath($"IconSheet.{sheet.index:D2}.{theme}.png");

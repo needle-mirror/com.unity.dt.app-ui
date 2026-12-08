@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.AppUI.Core;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -53,6 +54,7 @@ namespace Unity.AppUI.UI
     /// </remarks>
     [UxmlElement]
     [VisualDocPage("feedbacks")]
+    [NoAutoStaticsCleanup]
     public partial class VuMeter : VisualElement
     {
         internal static readonly BindingId levelsProperty = nameof(levels);

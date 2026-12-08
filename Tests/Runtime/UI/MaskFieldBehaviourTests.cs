@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 using MaskField = Unity.AppUI.UI.MaskField;
 
@@ -10,6 +11,7 @@ namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(MaskField))]
+    [NoAutoStaticsCleanup]
     class MaskFieldBehaviourTests : UIComponentTests<MaskField>
     {
         static readonly List<int> k_Values = new() { 1, 2, 4 };

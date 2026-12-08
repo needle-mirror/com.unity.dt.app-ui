@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.AppUI.Core;
 using Unity.AppUI.Editor.Theming;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -314,6 +315,7 @@ namespace Unity.AppUI.Editor
     /// <summary>
     /// Custom Field for <see cref="Panel.density"/> and <see cref="BaseVisualElement.densityOverride"/> property.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class DensityField : DropdownField
     {
         static readonly List<string> k_DensityOptions = new List<string> { "normal", "compact", "comfort" };

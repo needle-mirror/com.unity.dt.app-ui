@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Unity.AppUI.UI;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 #if UNITY_EDITOR
 using System.IO;
@@ -14,6 +15,7 @@ namespace Unity.AppUI.VisualDoc
     /// package's <c>Documentation~</c> table of contents, component pages come from the
     /// compile-time <see cref="VisualDocRegistry"/>.
     /// </summary>
+    [NoAutoStaticsCleanup]
     static class DocTree
     {
         internal const string documentationRoot = "Packages/com.unity.dt.app-ui/Documentation~";

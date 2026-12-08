@@ -5,12 +5,14 @@ using System.Reflection;
 using NUnit.Framework;
 using Unity.AppUI.UI;
 using Unity.Properties;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UIElements;
 
 namespace Unity.AppUI.Tests.UI
 {
     [TestFixture]
     [TestOf(typeof(Tabs))]
+    [NoAutoStaticsCleanup]
     class TabsBehaviourTests : UIComponentTests<Tabs>
     {
         static readonly List<string> k_Labels = new() { "Tab 0", "Tab 1", "Tab 2" };

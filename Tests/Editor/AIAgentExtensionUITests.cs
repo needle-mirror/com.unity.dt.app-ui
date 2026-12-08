@@ -1,6 +1,8 @@
 using System.IO;
 using NUnit.Framework;
 using Unity.AppUI.Editor;
+using UnityEditor;
+using UnityEditor.PackageManager;
 
 namespace Unity.AppUI.Tests.Editor
 {
@@ -21,6 +23,54 @@ namespace Unity.AppUI.Tests.Editor
         {
             if (Directory.Exists(m_Root))
                 Directory.Delete(m_Root, true);
+        }
+
+        [TestCase(PackageSource.Local)]
+        [TestCase(PackageSource.Embedded)]
+        public void DescribeOrigin_does_not_call_a_local_source_a_registry(PackageSource source)
+        {
+            // Regression guard: a Local or Embedded package still carries a registry object with an
+            // empty name, so the message used to read "resolved from the '' registry".
+            var origin = AIAgentExtensionUI.DescribeOrigin(source, "", "", "/path/to/app-ui");
+
+            StringAssert.DoesNotContain("registry", origin);
+            StringAssert.Contains(source.ToString(), origin);
+            StringAssert.Contains("/path/to/app-ui", origin);
+        }
+
+        [Test]
+        public void DescribeOrigin_names_the_registry_for_a_registry_source()
+        {
+            var origin = AIAgentExtensionUI.DescribeOrigin(
+                PackageSource.Registry, "My Registry", "https://example.com/npm", "/path/to/app-ui");
+
+            StringAssert.Contains("'My Registry' registry", origin);
+            StringAssert.Contains("https://example.com/npm", origin);
+        }
+
+        [Test]
+        public void DescribeOrigin_falls_back_to_the_url_when_the_registry_has_no_name()
+        {
+            var origin = AIAgentExtensionUI.DescribeOrigin(
+                PackageSource.Registry, "", "https://example.com/npm", "/path/to/app-ui");
+
+            StringAssert.DoesNotContain("''", origin);
+            StringAssert.Contains("https://example.com/npm", origin);
+        }
+
+        [Test]
+        public void ShouldWarnOnce_is_true_only_the_first_time()
+        {
+            var key = AIAgentExtensionUI.k_OriginWarnedKeyPrefix + "test|" + Path.GetRandomFileName();
+            try
+            {
+                Assert.IsTrue(AIAgentExtensionUI.ShouldWarnOnce(key));
+                Assert.IsFalse(AIAgentExtensionUI.ShouldWarnOnce(key));
+            }
+            finally
+            {
+                SessionState.EraseBool(key);
+            }
         }
 
         [Test]
