@@ -119,8 +119,13 @@ namespace Unity.AppUI.UI
         public bool actionKey { get; internal set; }
 
         /// <summary>
-        /// The threshold in pixels to start the drag operation.
+        /// The threshold in panel pixels to start the drag operation.
         /// </summary>
+        /// <remarks>
+        /// A scale on the target or on one of its ancestors, such as a zoomed <see cref="Canvas"/>, does not
+        /// change it. On a world-space panel, the pointer's position is in world units and is converted to
+        /// panel pixels first.
+        /// </remarks>
         public float threshold { get; set; } = 4.0f;
 
         /// <summary>
@@ -277,11 +282,23 @@ namespace Unity.AppUI.UI
 
         bool IsDraggingInDirection()
         {
+            // The threshold is in panel pixels. On a screen-space panel, the pointer's position is in panel
+            // pixels already. On a world-space panel, an XR controller's (tracked pointer's) position is in
+            // world units, about 100 pixels each, so comparing the position's movement with the threshold made
+            // a drag wait for about 400 pixels. There, the document root carries that pixels-per-unit scale,
+            // so both ends are mapped into its space. No other transform takes part: a target that moves after
+            // the press or that is drawn scaled (by its own scale, an ancestor's, or a document root the app
+            // scaled on a screen-space panel) neither adds nor hides movement.
+            var root = GetWorldSpaceDocumentRoot();
+            var delta = root != null
+                ? root.WorldToLocal(position) - root.WorldToLocal(startPosition)
+                : deltaStartPos;
+
             var r = dragDirection switch
             {
-                DragDirection.Horizontal => Mathf.Abs(deltaStartPos.x) >= threshold,
-                DragDirection.Vertical => Mathf.Abs(deltaStartPos.y) >= threshold,
-                DragDirection.Free => deltaStartPos.magnitude >= threshold,
+                DragDirection.Horizontal => Mathf.Abs(delta.x) >= threshold,
+                DragDirection.Vertical => Mathf.Abs(delta.y) >= threshold,
+                DragDirection.Free => delta.magnitude >= threshold,
                 _ => false
             };
 
@@ -289,8 +306,8 @@ namespace Unity.AppUI.UI
             {
                 var isCrossDirection = dragDirection switch
                 {
-                    DragDirection.Horizontal => Mathf.Abs(deltaStartPos.y) >= threshold,
-                    DragDirection.Vertical => Mathf.Abs(deltaStartPos.x) >= threshold,
+                    DragDirection.Horizontal => Mathf.Abs(delta.y) >= threshold,
+                    DragDirection.Vertical => Mathf.Abs(delta.x) >= threshold,
                     _ => false
                 };
 
@@ -300,6 +317,39 @@ namespace Unity.AppUI.UI
             }
 
             return r;
+        }
+
+        /// <summary>
+        /// On a world-space panel, the target's ancestor directly under the panel's visual tree: the root of its
+        /// UI Document, which maps world units to panel pixels. Null on any other panel, where that ancestor's
+        /// transform is the app's own and the pointer's position needs no conversion.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="UIDocument"/> writes the root's transform on every update of a world-space panel, and
+        /// leaves it to the app on a screen-space one. The World Space render mode exists from Unity 6000.2.
+        /// </remarks>
+        VisualElement GetWorldSpaceDocumentRoot()
+        {
+#if UNITY_6000_2_OR_NEWER
+            if (target?.panel is not IRuntimePanel runtimePanel)
+                return null;
+
+            var settings = runtimePanel.panelSettings;
+            if (!settings || settings.renderMode != PanelRenderMode.WorldSpace)
+                return null;
+
+            var tree = runtimePanel.visualTree;
+            if (tree == null)
+                return null;
+
+            var element = target;
+            while (element.hierarchy.parent != null && element.hierarchy.parent != tree)
+                element = element.hierarchy.parent;
+
+            return element;
+#else
+            return null;
+#endif
         }
 
         internal static bool IsValidPointerType(int pointerId)

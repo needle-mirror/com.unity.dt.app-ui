@@ -6,6 +6,8 @@
 // License: MIT
 // =============================================================================
 
+#nullable enable
+
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -91,7 +93,7 @@ namespace Unity.AppUI.TextMateLib
                         if (scopePtr != IntPtr.Zero)
                         {
                             var scope = Marshal.PtrToStringAnsi(scopePtr);
-                            if (!string.IsNullOrEmpty(scope))
+                            if (scope != null && scope.Length > 0)
                                 scopes.Add(scope);
                         }
                     }

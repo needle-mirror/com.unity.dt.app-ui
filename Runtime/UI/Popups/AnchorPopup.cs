@@ -34,6 +34,9 @@ namespace Unity.AppUI.UI
 
         /// <summary>
         /// A click is considered outside if the picked element at the cursor position is not a child of the popup.
+        /// The click's event target is checked first: a click that targets an element inside the popup is never
+        /// considered outside, even if its position picks another element, as a tracked-device pointer's position
+        /// can on a world-space panel shared by several UIDocuments.
         /// </summary>
         Pick = 2,
     }

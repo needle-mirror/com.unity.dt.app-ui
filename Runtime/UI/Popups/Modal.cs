@@ -136,12 +136,25 @@ namespace Unity.AppUI.UI
             if ((outsideClickStrategy & OutsideClickStrategy.Bounds) != 0)
                 shouldDismiss = !modal.contentContainer.worldBound.Contains((Vector2)evt.position);
 
-            if (shouldDismiss && (outsideClickStrategy & OutsideClickStrategy.Pick) != 0)
+            // The event target is the element the pointer is over, so a press that targets the popup is never an
+            // outside click. Picking by position can miss it: on a world-space panel shared by several UIDocuments, a
+            // tracked-device pointer's position can pick an element of another document. The view is the modal's
+            // backdrop and fills the panel behind its content, so a press that targets or picks the view itself is
+            // outside.
+            if (shouldDismiss && (outsideClickStrategy & OutsideClickStrategy.Pick) != 0 &&
+                evt.target is VisualElement targetElement && targetElement != view &&
+                targetElement.FindCommonAncestor(view) == view)
+                shouldDismiss = false;
+
+            if (shouldDismiss && (outsideClickStrategy & OutsideClickStrategy.Pick) != 0 && view.panel is {} panel)
             {
-                var picked = view.panel.Pick(evt.position);
-                var commonAncestor = picked?.FindCommonAncestor(view);
-                if (commonAncestor == view) // if the picked element is a child of the popover, don't dismiss
-                    shouldDismiss = false;
+                var picked = panel.Pick(evt.position);
+                if (picked != view)
+                {
+                    var commonAncestor = picked?.FindCommonAncestor(view);
+                    if (commonAncestor == view) // if the picked element is a child of the popover, don't dismiss
+                        shouldDismiss = false;
+                }
             }
 
             if (!shouldDismiss)
