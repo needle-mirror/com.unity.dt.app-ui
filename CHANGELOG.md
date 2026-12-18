@@ -4,7 +4,36 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - 2026-11-16
+## [3.0.1] - 2026-12-18
+
+### Fixed
+
+- Entering and exiting Play Mode no longer recompiles scripts twice when the active App UI settings have Editor Only enabled, for example with the Sentis package installed. App UI now waits for Edit Mode before it adds or removes the `APP_UI_EDITOR_ONLY` define, instead of changing it while Play Mode runs and having the Editor revert it on exit.
+- Typos in the Navigation Graph destination tooltips ("Whether or not to") and in the Drag And Drop sample story ("from other panels").
+- `App UI - Editor 7 Dark.tss` and `App UI - Editor 7 Light.tss` now take their surfaces from Unity 7's editor skin, so they read darker than the Editor themes instead of nearly the same. Editor 7 Dark cards and raised surfaces are `[#323232](https://github.com/Unity-Technologies/unity-app-ui/issues/323232)` and fields `[#232323](https://github.com/Unity-Technologies/unity-app-ui/issues/232323)`. Editor 7 Light surfaces are `#d7d7d7` and fields `#f5f5f5`.
+- Web builds with "Enable Native C/C++ Multithreading" no longer fail to link with "--shared-memory is disallowed by parseRawGrammar.cpp.o". The WebGL TextMateLib plugin is now compiled with `-pthread`, so the same archive links into single-threaded and multithreaded Web builds.
+
+## [4.0.0-pre.3] - 2026-12-18
+
+### Fixed
+
+- Entering and exiting Play Mode no longer recompiles scripts twice when the active App UI settings have Editor Only enabled, for example with the Sentis package installed. App UI now waits for Edit Mode before it adds or removes the `APP_UI_EDITOR_ONLY` define, instead of changing it while Play Mode runs and having the Editor revert it on exit.
+- `CheckboxCheckedTokenTests` and `DropdownTests.ItemDescription_ReadsTextSecondary_AtTheSmStep` no longer fail in a standalone player. They read the package's USS source off disk, which a player build does not ship, so all 46 cases failed with "Could not locate" on the Unity trunk package promotion. They now carry the `IgnoreInPlayer` condition, like the other tests that read the USS source.
+- Typos in the Navigation Graph destination tooltips ("Whether or not to") and in the Drag And Drop sample story ("from other panels").
+- Web builds with "Enable Native C/C++ Multithreading" no longer fail to link with "--shared-memory is disallowed by parseRawGrammar.cpp.o". The WebGL TextMateLib plugin is now compiled with `-pthread`, so the same archive links into single-threaded and multithreaded Web builds.
+
+## [2.3.4] - 2026-12-15
+
+### Fixed
+
+- `Draggable` now measures the pointer's movement against its drag `threshold` in panel pixels instead of in the pointer's position units. On a world-space panel, an XR controller's position is in world units, about 100 pixels each, so a drag only started after about 400 pixels of movement: `TouchSlider` drags rarely started, and a `Slider` thumb couldn't be dragged, only moved by pressing where it should go. On a world-space panel, both ends of the movement are now mapped into the UI Document root's space, which carries the panel's pixels-per-unit scale. A screen-space panel is unchanged: the pointer's position is in panel pixels there, so a `scale` set on its document root does not change the threshold. A target that moves after the press, or that is drawn with a `scale`, still starts a drag after 4 panel pixels.
+- Menus (including `Dropdown` lists), popovers and modals using `OutsideClickStrategy.Pick` no longer close when a press targets an element inside them but its position picks something else. With an XR controller on a world-space panel shared by several `UIDocument`s, the position could pick an element of another document, so a `Dropdown` list closed on the press and the item was never selected. The outside-click check now trusts the event target before picking by position. With `OutsideClickStrategy.Pick`, a press on a popover's modal backdrop or on a modal's backdrop now counts as outside, as it already did for menus.
+
+### Changed
+
+- TextMateLib is now pinned to v0.2.4, and its native plugins are rebuilt from that tag in CI.
+
+## [3.0.0] - 2026-12-14
 
 ### Changed
 

@@ -50,7 +50,7 @@
   --appui-radio__checkmark-size-lg: var(--appui-sizing-150);
   --appui-splitview-splitter-anchor-size: var(--appui-sizing-25);
   --appui-timeline-lane-border-width: var(--appui-border-width-xs);
-  --appui-toggle-thumb-inset: var(--appui-border-width-xs);
+  --appui-toggle-thumb-inset: var(--appui-border-width-xs); /** Gap between the thumb and the inner edge of the track, on every side */
   --appui-toggle__box-gap: var(--appui-sizing-50);
   --appui-toggle__box-width-sm: var(--appui-sizing-500);
   --appui-toggle__box-width-md: var(--appui-sizing-600);

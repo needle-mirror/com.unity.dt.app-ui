@@ -47,8 +47,8 @@
   --appui-alias-caret-icon-default: var(--appui-icon-caret-down-fill);
   --appui-alias-caret-icon-variant-default: fill;
   --appui-alias-surface-subtle: #303030;
-  --appui-alias-surface-overlay: #383838;
-  --appui-alias-surface-card: #383838;
+  --appui-alias-surface-overlay: #323232;
+  --appui-alias-surface-card: #323232;
   --appui-alias-surface-muted: #282828;
   --appui-alias-link-default: #7da0ff;
   --appui-alias-link-visited: #ff00ff;
@@ -74,7 +74,7 @@
   --appui-neutral-100: #1e1e1e;
   --appui-neutral-200: #282828;
   --appui-neutral-300: #323232;
-  --appui-neutral-400: #3c3c3c;
+  --appui-neutral-400: #323232;
   --appui-neutral-500: #484848;
   --appui-neutral-600: #555555;
   --appui-neutral-700: #6a6a6a;
@@ -83,8 +83,8 @@
   --appui-neutral-1000: #c0c0c0;
   --appui-neutral-1100: #d5d5d5;
   --appui-neutral-1200: #eaeaea;
-  --appui-backgrounds-50: #191919; /** Canvas */
-  --appui-base-100: #2a2a2a; /** UI Element */
+  --appui-backgrounds-50: #141414; /** Canvas */
+  --appui-base-100: #232323; /** UI Element */
   --appui-base-500: #303030; /** UI Element Border Hover */
   --appui-accent-25: #066ebf; /** Active / Focus */
   --appui-accent-50: #0780df; /** Hover */

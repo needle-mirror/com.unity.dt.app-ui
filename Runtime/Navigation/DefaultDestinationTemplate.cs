@@ -16,24 +16,24 @@ namespace Unity.AppUI.Navigation
         string m_ScreenType;
 
         [SerializeField]
-        [Tooltip("Weathers or not to show the bottom navigation bar when navigating to this destination.")]
+        [Tooltip("Whether or not to show the bottom navigation bar when navigating to this destination.")]
         bool m_ShowBottomNavBar = true;
 
         [SerializeField]
-        [Tooltip("Weathers or not to show the app bar when navigating to this destination.")]
+        [Tooltip("Whether or not to show the app bar when navigating to this destination.")]
         bool m_ShowAppBar = true;
 
         [SerializeField]
-        [Tooltip("Weathers or not to show the back button when navigating to this destination." +
+        [Tooltip("Whether or not to show the back button when navigating to this destination." +
             "This property is ignored if showAppBar is false.")]
         bool m_ShowBackButton = true;
 
         [SerializeField]
-        [Tooltip("Weathers or not to show the drawer when navigating to this destination.")]
+        [Tooltip("Whether or not to show the drawer when navigating to this destination.")]
         bool m_ShowDrawer = true;
 
         [SerializeField]
-        [Tooltip("Weathers or not to show the navigation rail when navigating to this destination.")]
+        [Tooltip("Whether or not to show the navigation rail when navigating to this destination.")]
         bool m_ShowNavigationRail = true;
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace Unity.AppUI.Navigation
         }
 
         /// <summary>
-        /// Weathers or not to show the bottom navigation bar when navigating to this destination.
+        /// Whether or not to show the bottom navigation bar when navigating to this destination.
         /// </summary>
         public bool showBottomNavBar
         {
@@ -55,7 +55,7 @@ namespace Unity.AppUI.Navigation
         }
 
         /// <summary>
-        /// Weathers or not to show the app bar when navigating to this destination.
+        /// Whether or not to show the app bar when navigating to this destination.
         /// </summary>
         public bool showAppBar
         {
@@ -64,7 +64,7 @@ namespace Unity.AppUI.Navigation
         }
 
         /// <summary>
-        /// Weathers or not to show the back button when navigating to this destination.
+        /// Whether or not to show the back button when navigating to this destination.
         /// </summary>
         /// <remarks> This property is ignored if <see cref="showAppBar"/> is false. </remarks>
         public bool showBackButton
@@ -74,7 +74,7 @@ namespace Unity.AppUI.Navigation
         }
 
         /// <summary>
-        /// Weathers or not to show the drawer when navigating to this destination.
+        /// Whether or not to show the drawer when navigating to this destination.
         /// </summary>
         public bool showDrawer
         {
@@ -83,7 +83,7 @@ namespace Unity.AppUI.Navigation
         }
 
         /// <summary>
-        /// Weathers or not to show the navigation rail when navigating to this destination.
+        /// Whether or not to show the navigation rail when navigating to this destination.
         /// </summary>
         public bool showNavigationRail
         {

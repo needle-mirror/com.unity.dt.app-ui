@@ -27,7 +27,7 @@ namespace Unity.AppUI.Sample.Editor
             tree.CloneTree(element);
             var root = element.Q<VisualElement>("main-root");
             var desc = root.Q<Text>("dnd-desc");
-            desc.text += "\nYou can also drag items from others panels of the Editor into the destination list to generate items based on dragged paths.";
+            desc.text += "\nYou can also drag items from other panels of the Editor into the destination list to generate items based on dragged paths.";
             root.styleSheets.Add(styleSheet);
             var script = new Unity.AppUI.Samples.DragAndDropSample.DragAndDropSampleScript();
             script.Start(root);

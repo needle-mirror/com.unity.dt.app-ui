@@ -114,23 +114,77 @@ namespace Unity.AppUI.Core
             if (EditorUtility.IsPersistent(m_Settings))
                 EditorBuildSettings.AddConfigObject(AppUISettings.configName, m_Settings, true);
 
-            EditorApplication.delayCall += () =>
-            {
-                const string kEditorOnlyDefine = "APP_UI_EDITOR_ONLY";
-                var group = EditorUserBuildSettings.selectedBuildTargetGroup;
-                var target = NamedBuildTarget.FromBuildTargetGroup(group);
-                var defineStr = PlayerSettings.GetScriptingDefineSymbols(target);
-                var defines = new HashSet<string>(defineStr.Split(";"));
-                if (m_Settings.editorOnly)
-                    defines.Add(kEditorOnlyDefine);
-                else
-                    defines.Remove(kEditorOnlyDefine);
-                var newDefineStr = string.Join(";", defines);
-                if (newDefineStr.Length != defineStr.Length)
-                    PlayerSettings.SetScriptingDefineSymbols(target, newDefineStr);
-            };
+            EditorApplication.delayCall += ApplyEditorOnlyDefine;
 #endif
         }
+
+#if UNITY_EDITOR
+        internal const string editorOnlyDefine = "APP_UI_EDITOR_ONLY";
+
+        void ApplyEditorOnlyDefine()
+        {
+            // Changing the define symbols recompiles scripts and reloads the domain. During Play Mode that
+            // drops script state, and the Editor reverts the change when Play Mode exits, which recompiles
+            // again. So wait for Edit Mode before touching them.
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorApplication.playModeStateChanged -= OnPlayModeStateChangedForDefine;
+                EditorApplication.playModeStateChanged += OnPlayModeStateChangedForDefine;
+                return;
+            }
+
+            if (!m_Settings)
+                return;
+
+            var group = EditorUserBuildSettings.selectedBuildTargetGroup;
+            var target = NamedBuildTarget.FromBuildTargetGroup(group);
+            var defineStr = PlayerSettings.GetScriptingDefineSymbols(target);
+            if (TryUpdateEditorOnlyDefine(defineStr, m_Settings.editorOnly, out var newDefineStr))
+                PlayerSettings.SetScriptingDefineSymbols(target, newDefineStr);
+        }
+
+        void OnPlayModeStateChangedForDefine(PlayModeStateChange change)
+        {
+            if (change != PlayModeStateChange.EnteredEditMode)
+                return;
+
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChangedForDefine;
+            EditorApplication.delayCall += ApplyEditorOnlyDefine;
+        }
+
+        /// <summary>
+        /// Adds or removes the editor only define from a define symbols string.
+        /// </summary>
+        /// <param name="defines">The current define symbols, separated by semicolons.</param>
+        /// <param name="editorOnly">Whether the define must be present.</param>
+        /// <param name="newDefines">The updated define symbols.</param>
+        /// <returns>True if the define symbols must change, false otherwise.</returns>
+        internal static bool TryUpdateEditorOnlyDefine(string defines, bool editorOnly, out string newDefines)
+        {
+            var list = new List<string>();
+            foreach (var define in (defines ?? string.Empty).Split(';'))
+            {
+                var trimmed = define.Trim();
+                if (trimmed.Length > 0 && !list.Contains(trimmed))
+                    list.Add(trimmed);
+            }
+
+            var hasDefine = list.Contains(editorOnlyDefine);
+            if (hasDefine == editorOnly)
+            {
+                newDefines = defines;
+                return false;
+            }
+
+            if (editorOnly)
+                list.Add(editorOnlyDefine);
+            else
+                list.Remove(editorOnlyDefine);
+
+            newDefines = string.Join(";", list);
+            return true;
+        }
+#endif
 
         /// <summary>
         /// Clean up the AppUIManager.
