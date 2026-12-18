@@ -45,6 +45,7 @@ namespace Unity.AppUI.Tests.UI
         static readonly string[] k_EmphasizedBoxes = { k_EmphasizedChecked, k_EmphasizedIntermediate };
 
         [Test]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public void EmphasizedCheckedBox_ReadsTheCheckedBoxTokens([ValueSource(nameof(k_EmphasizedBoxes))] string selector)
         {
             var uss = UssSource.Read(k_Stylesheet);
@@ -55,6 +56,7 @@ namespace Unity.AppUI.Tests.UI
         }
 
         [Test]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public void EmphasizedMark_ReadsTheCheckedForegroundToken()
         {
             var uss = UssSource.Read(k_Stylesheet);
@@ -68,6 +70,7 @@ namespace Unity.AppUI.Tests.UI
         /// follow the checked-box foreground token.
         /// </summary>
         [Test]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public void InvalidMark_KeepsTheAccentForegroundTint()
         {
             var uss = UssSource.Read(k_Stylesheet);
@@ -86,6 +89,7 @@ namespace Unity.AppUI.Tests.UI
         /// reaches for opacity except the hidden native input.
         /// </summary>
         [Test]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public void DisabledBox_ReadsTheDisabledFieldTokens_AndNeverOpacity()
         {
             var uss = UssSource.Read(k_Stylesheet);
@@ -110,6 +114,7 @@ namespace Unity.AppUI.Tests.UI
         /// paints a plain checked box with the checked-box tokens.
         /// </summary>
         [Test]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public void NeutralCheckedBox_KeepsTheFieldFill()
         {
             var uss = UssSource.Read(k_Stylesheet);
@@ -145,6 +150,7 @@ namespace Unity.AppUI.Tests.UI
         /// to whatever that theme gives the checked-box tokens, so a theme override flows through.
         /// </summary>
         [UnityTest]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public IEnumerator EmphasizedCheckedBox_ResolvesToTheThemesCheckedBoxTokens(
             [ValueSource(nameof(k_Themes))] string theme,
             [ValueSource(nameof(k_CheckedStates))] CheckboxState state)

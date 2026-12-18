@@ -49,11 +49,11 @@
   --appui-alias-menu-border-color-default: #9a9a9a;
   --appui-alias-caret-icon-default: var(--appui-icon-caret-down-fill);
   --appui-alias-caret-icon-variant-default: fill;
-  --appui-alias-surface-default: #c8c8c8;
+  --appui-alias-surface-default: #d7d7d7;
   --appui-alias-surface-subtle: #bdbdbd;
   --appui-alias-surface-sunken: #d4d4d4;
-  --appui-alias-surface-raised: #cbcbcb;
-  --appui-alias-surface-card: #cbcbcb;
+  --appui-alias-surface-raised: #d7d7d7;
+  --appui-alias-surface-card: #d7d7d7;
   --appui-alias-surface-muted: #c8c8c8;
   --appui-alias-link-default: #3c28d2;
   --appui-alias-link-visited: #aa00aa;
@@ -89,7 +89,7 @@
   --appui-neutral-1100: #f5f5f5;
   --appui-neutral-1200: #fafafa;
   --appui-backgrounds-50: #8a8a8a; /** Canvas */
-  --appui-base-100: #f0f0f0; /** UI Element */
+  --appui-base-100: #f5f5f5; /** UI Element */
   --appui-accent-25: #bac9e0; /** Active / Focus */
   --appui-accent-50: #a9c4ec; /** Hover */
   --appui-accent-100: #96c3fb;

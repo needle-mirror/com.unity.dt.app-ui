@@ -622,7 +622,7 @@ namespace Unity.AppUI.UI
                         evt.destinationPanel.contextType == ContextType.Player)
                     {
                         m_PreviousDpi = panel.GetPanelSettings().referenceDpi;
-                        // we wait to let a chance fo others panels to set their previous DPI correctly
+                        // we wait to let a chance for other panels to set their previous DPI correctly
                         schedule.Execute(() => OnScaleFactorChanged(Platform.scaleFactor));
                     }
                     Platform.scaleFactorChanged -= OnScaleFactorChanged;

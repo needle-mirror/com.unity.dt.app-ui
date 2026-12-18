@@ -285,6 +285,7 @@ namespace Unity.AppUI.Tests.UI
         /// under the row's <c>text-base</c> label.
         /// </summary>
         [UnityTest]
+        [ConditionalIgnore("IgnoreInPlayer", "The USS source is not shipped with a player build")]
         public IEnumerator ItemDescription_ReadsTextSecondary_AtTheSmStep()
         {
             foreach (var density in FieldTextSize.densities)
