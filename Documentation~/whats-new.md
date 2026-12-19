@@ -10,14 +10,11 @@ For a complete list of changes made, refer to the **Changelog** page.
 
 The main updates in this release include:
 
-## [2.3.4] - 2026-12-14
+## [2.3.5] - 2026-12-19
 
 ### Fixed
 
-- `Draggable` now measures the pointer's movement against its drag `threshold` in panel pixels instead of in the pointer's position units. On a world-space panel, an XR controller's position is in world units, about 100 pixels each, so a drag only started after about 400 pixels of movement: `TouchSlider` drags rarely started, and a `Slider` thumb couldn't be dragged, only moved by pressing where it should go. On a world-space panel, both ends of the movement are now mapped into the UI Document root's space, which carries the panel's pixels-per-unit scale. A screen-space panel is unchanged: the pointer's position is in panel pixels there, so a `scale` set on its document root does not change the threshold. A target that moves after the press, or that is drawn with a `scale`, still starts a drag after 4 panel pixels.
-- Menus (including `Dropdown` lists), popovers and modals using `OutsideClickStrategy.Pick` no longer close when a press targets an element inside them but its position picks something else. With an XR controller on a world-space panel shared by several `UIDocument`s, the position could pick an element of another document, so a `Dropdown` list closed on the press and the item was never selected. The outside-click check now trusts the event target before picking by position. With `OutsideClickStrategy.Pick`, a press on a popover's modal backdrop or on a modal's backdrop now counts as outside, as it already did for menus.
-
-### Changed
-
-- TextMateLib is now pinned to v0.2.4, and its native plugins are rebuilt from that tag in CI.
+- Entering and exiting Play Mode no longer recompiles scripts twice when the active App UI settings have Editor Only enabled, for example with the Sentis package installed. App UI now waits for Edit Mode before it adds or removes the `APP_UI_EDITOR_ONLY` define, instead of changing it while Play Mode runs and having the Editor revert it on exit.
+- Typos in the Navigation Graph destination tooltips ("Whether or not to") and in the Drag And Drop sample story ("from other panels").
+- Web builds with "Enable Native C/C++ Multithreading" no longer fail to link with "--shared-memory is disallowed by parseRawGrammar.cpp.o". The WebGL TextMateLib plugin is now compiled with `-pthread`, so the same archive links into single-threaded and multithreaded Web builds.
 
